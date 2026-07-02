@@ -9,7 +9,7 @@ the moving shapes and music with hand motion or pointer fallback.
 
 Play Palm Jam on GitLab Pages:
 
-https://rc-ai-learning.pages.git.ringcentral.com/emma-wang-palm-jam/
+http://emma-wang-palm-jam-06b315.pages.git.ringcentral.com/
 
 ## Project overview
 

@@ -11,6 +11,10 @@ Play Palm Jam on GitLab Pages:
 
 http://emma-wang-palm-jam-06b315.pages.git.ringcentral.com/
 
+Camera-capable HTTPS build on GitHub Pages:
+
+https://wyue09.github.io/palm-jam/
+
 ## Project overview
 
 The repository contains the game source code plus the required challenge

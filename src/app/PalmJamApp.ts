@@ -132,7 +132,7 @@ export class PalmJamApp {
 
     const brandImage = document.createElement("img");
     brandImage.className = "brand-art";
-    brandImage.src = "/assets/landing-brand.png";
+    brandImage.src = publicAssetUrl("assets/landing-brand.png");
     brandImage.alt = "";
     brandImage.decoding = "async";
 
@@ -171,7 +171,7 @@ export class PalmJamApp {
 
     const heroImage = document.createElement("img");
     heroImage.className = "hero-art";
-    heroImage.src = "/assets/landing-hero-no-button.png";
+    heroImage.src = publicAssetUrl("assets/landing-hero-no-button.png");
     heroImage.alt = "";
     heroImage.decoding = "async";
 
@@ -189,7 +189,7 @@ export class PalmJamApp {
 
     const cameraIcon = document.createElement("img");
     cameraIcon.className = "camera-note-icon";
-    cameraIcon.src = "/assets/camera-icon.png";
+    cameraIcon.src = publicAssetUrl("assets/camera-icon.png");
     cameraIcon.alt = "";
     cameraIcon.decoding = "async";
 
@@ -515,4 +515,8 @@ function hasActiveInput(source: InputSource, gesture: GestureFrame): boolean {
   }
 
   return gesture.anyPinching || gesture.averageSpeed > 0.2;
+}
+
+function publicAssetUrl(path: string): string {
+  return `${import.meta.env.BASE_URL}${path}`;
 }

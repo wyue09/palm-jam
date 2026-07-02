@@ -4,7 +4,7 @@ import tseslint from "typescript-eslint";
 
 export default [
   {
-    ignores: ["dist", "node_modules", "public", "eslint.config.js"],
+    ignores: ["dist", "node_modules", "public", ".tools", "eslint.config.js"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,

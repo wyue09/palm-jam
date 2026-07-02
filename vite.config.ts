@@ -33,6 +33,6 @@ export default defineConfig({
     },
   },
   test: {
-    exclude: ["tests/**", "node_modules/**", "dist/**"],
+    exclude: ["tests/**", "node_modules/**", "dist/**", ".tools/**"],
   },
 });

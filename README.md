@@ -5,6 +5,12 @@ Challenge. It turns the whole page into a Memphis-inspired audiovisual toy:
 players point at category buckets, spill colorful geometric pieces, and influence
 the moving shapes and music with hand motion or pointer fallback.
 
+## Playable build
+
+Play Palm Jam on GitLab Pages:
+
+https://rc-ai-learning.pages.git.ringcentral.com/emma-wang-palm-jam/
+
 ## Project overview
 
 The repository contains the game source code plus the required challenge
@@ -90,5 +96,4 @@ The production build is emitted to `dist/`:
 npm run build
 ```
 
-GitLab Pages deployment is still pending. After deployment, add the playable
-URL here.
+GitLab Pages serves the production build from the `pages` CI job.

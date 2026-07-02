@@ -1,0 +1,20 @@
+# Minimal GitLab Pages deploy for a static game.
+# - Untagged on purpose: most self-registered runners accept untagged jobs, so
+#   this matches whatever runner you enable. If your runner only runs TAGGED jobs,
+#   add `tags: [<your-runner-tag>]` below to match it.
+# - For a plain static game (index.html at the repo root) this needs no build.
+#   If you have a build step (e.g. Vite), replace the script with your build and
+#   make sure it outputs into `public/`.
+
+image: alpine:latest
+
+pages:
+  stage: deploy
+  script:
+    - mkdir -p public
+    - cp -r ./* public/ 2>/dev/null || true   # serve the repo as-is
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

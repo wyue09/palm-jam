@@ -189,10 +189,11 @@ button {
 
 .landing-hero {
   position: absolute;
-  top: clamp(3.2rem, 4.5vh, 4.6rem);
+  top: 50%;
   right: clamp(0.1rem, 1.4vw, 1.7rem);
-  width: min(64rem, 63vw);
+  width: min(69.12rem, 68.04vw, calc((100svh - 5rem) * 1.5));
   aspect-ratio: 1536 / 1024;
+  transform: translateY(-50%);
 }
 
 .start-button,
@@ -461,13 +462,14 @@ button {
   }
 
   .landing-hero {
-    top: auto;
-    right: -30%;
-    bottom: 1.25rem;
+    top: 72%;
+    right: -35%;
+    bottom: auto;
     left: auto;
-    width: 139%;
+    width: 150%;
     height: auto;
     min-height: 0;
+    transform: translateY(-50%);
   }
 
   .hero-start {
@@ -519,8 +521,10 @@ button {
   }
 
   .landing-hero {
+    top: 50%;
     right: -1.4rem;
-    width: 62vw;
+    width: min(67vw, calc((100svh - 5rem) * 1.5));
+    transform: translateY(-50%);
   }
 
   .title {

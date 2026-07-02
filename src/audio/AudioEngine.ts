@@ -299,19 +299,37 @@ export class AudioEngine {
       return;
     }
 
-    const intervalMs = clamp(320 - expression.bowPressure * 92 - expression.shimmer * 70 - energy * 72, 155, 360);
+    const twoHandDamping = twoHandDampingFor(energy);
+    const intervalMs = clamp(
+      320 - expression.bowPressure * 92 - expression.shimmer * 70 + twoHandDamping * 170,
+      155,
+      520,
+    );
     if (now - this.lastHandMalletMs < intervalMs) {
       return;
     }
 
     const cutoff = clamp(1_300 + expression.brightness * 2_600 + expression.shimmer * 900 + energy * 420, 900, 5_800);
-    const volume = clamp(-16 + expression.bowPressure * 5 + expression.shimmer * 2 - expression.damping * 5, -24, -8);
+    const volume = clamp(
+      -16 + expression.bowPressure * 5 + expression.shimmer * 2 - expression.damping * 5 - twoHandDamping * 7,
+      -28,
+      -8,
+    );
     this.instruments.handMalletFilter.frequency.rampTo(cutoff, 0.08);
     this.instruments.handMalletVolume.volume.rampTo(volume, 0.08);
-    this.triggerHandMalletVoice(note, expression.pizzicato ? "32n" : "16n", clamp(0.24 + expression.bowPressure * 0.56, 0.18, 0.78));
+    this.triggerHandMalletVoice(
+      note,
+      expression.pizzicato ? "32n" : "16n",
+      clamp(0.24 + expression.bowPressure * 0.56 - twoHandDamping * 0.28, 0.14, 0.78),
+    );
 
-    if (expression.harmony > 0.72 && now - this.lastAccentMs > 180) {
-      this.triggerHandMalletVoice(sparkleNoteForPosition(expression.harmony, 1, now, expression.spread), "32n", 0.26);
+    const accentIntervalMs = twoHandDamping > 0 ? 360 : 180;
+    if (expression.harmony > 0.72 && now - this.lastAccentMs > accentIntervalMs) {
+      this.triggerHandMalletVoice(
+        sparkleNoteForPosition(expression.harmony, 1, now, expression.spread),
+        "32n",
+        clamp(0.26 - twoHandDamping * 0.1, 0.14, 0.26),
+      );
       this.lastAccentMs = now;
     }
 
@@ -328,16 +346,25 @@ export class AudioEngine {
       return;
     }
 
-    const intervalMs = clamp(520 - expression.bowPressure * 120 - energy * 95, 245, 620);
+    const twoHandDamping = twoHandDampingFor(energy);
+    const intervalMs = clamp(520 - expression.bowPressure * 120 + twoHandDamping * 150, 245, 700);
     if (now - this.lastHandBassMs < intervalMs) {
       return;
     }
 
     const cutoff = clamp(360 + expression.brightness * 680 + expression.bowPressure * 360 + energy * 180, 300, 1_450);
-    const volume = clamp(-17 + expression.bowPressure * 5 + expression.spread * 2 - expression.damping * 4, -24, -9);
+    const volume = clamp(
+      -17 + expression.bowPressure * 5 + expression.spread * 2 - expression.damping * 4 - twoHandDamping * 5,
+      -28,
+      -9,
+    );
     this.instruments.handBassFilter.frequency.rampTo(cutoff, 0.12);
     this.instruments.handBassVolume.volume.rampTo(volume, 0.1);
-    this.triggerHandBassVoice(note, expression.pizzicato ? "32n" : "8n", clamp(0.22 + expression.bowPressure * 0.5, 0.16, 0.72));
+    this.triggerHandBassVoice(
+      note,
+      expression.pizzicato ? "32n" : "8n",
+      clamp(0.22 + expression.bowPressure * 0.5 - twoHandDamping * 0.18, 0.14, 0.72),
+    );
     this.lastHandBassMs = now;
   }
 
@@ -519,17 +546,16 @@ export class AudioEngine {
 
     if (openedEnergy && now - this.lastEnergyPulseMs > 260) {
       const time = Tone.now();
-      this.triggerBass(bassNoteForEnergy(0.05, now), "8n", time);
-      this.triggerAccent(sparkleNoteForPosition(x, width, now, energy), "16n", time + 0.05);
+      this.triggerBass(bassNoteForEnergy(0.05, now), "8n", time, 0.34);
+      this.triggerAccent(sparkleNoteForPosition(x, width, now, energy), "16n", time + 0.05, 0.28);
       this.lastEnergyPulseMs = now;
     } else if (closedEnergy && now - this.lastEnergyPulseMs > 260) {
-      this.triggerBass(bassNoteForEnergy(0, now), "16n");
-      this.triggerNoise("64n");
+      this.triggerBass(bassNoteForEnergy(0, now), "16n", Tone.now(), 0.28);
       this.lastEnergyPulseMs = now;
-    } else if (energy > 0.22 && now - this.lastEnergyPulseMs > clamp(350 - energy * 150, 150, 340)) {
-      this.triggerBass(bassNoteForEnergy(energy, now), "32n");
-      if (energy > 0.72 && now - this.lastAccentMs > 170) {
-        this.triggerAccent(accentNoteForPosition(x, width, "triangles", now, energy), "32n");
+    } else if (energy > 0.3 && now - this.lastEnergyPulseMs > clamp(760 - energy * 180, 460, 760)) {
+      this.triggerBass(bassNoteForEnergy(energy, now), "32n", Tone.now(), 0.24);
+      if (energy > 0.82 && now - this.lastAccentMs > 420) {
+        this.triggerAccent(accentNoteForPosition(x, width, "triangles", now, energy), "32n", Tone.now(), 0.24);
         this.lastAccentMs = now;
       }
       this.lastEnergyPulseMs = now;
@@ -568,13 +594,13 @@ export class AudioEngine {
     }
   }
 
-  private triggerAccent(note: string, duration: Tone.Unit.Time, time = Tone.now()): void {
+  private triggerAccent(note: string, duration: Tone.Unit.Time, time = Tone.now(), velocity = 1): void {
     if (!this.instruments) {
       return;
     }
 
     try {
-      this.instruments.accent.triggerAttackRelease(note, duration, this.safeStartTime("accent", time));
+      this.instruments.accent.triggerAttackRelease(note, duration, this.safeStartTime("accent", time), velocity);
     } catch {
       this.instruments.accent.releaseAll();
     }
@@ -592,13 +618,13 @@ export class AudioEngine {
     }
   }
 
-  private triggerBass(note: string, duration: Tone.Unit.Time, time = Tone.now()): void {
+  private triggerBass(note: string, duration: Tone.Unit.Time, time = Tone.now(), velocity = 1): void {
     if (!this.instruments) {
       return;
     }
 
     try {
-      this.instruments.bass.triggerAttackRelease(note, duration, this.safeStartTime("bass", time));
+      this.instruments.bass.triggerAttackRelease(note, duration, this.safeStartTime("bass", time), velocity);
     } catch {
       this.instruments.bass.triggerRelease();
     }
@@ -665,6 +691,10 @@ function clamp(value: number, min: number, max: number): number {
 
 function clamp01(value: number): number {
   return clamp(value, 0, 1);
+}
+
+function twoHandDampingFor(energy: number): number {
+  return energy > 0.08 ? energy : 0;
 }
 
 function handSpeed(hand: NormalizedHand): number {

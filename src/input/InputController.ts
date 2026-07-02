@@ -10,6 +10,7 @@ import {
 export type InputMode = "camera" | "pointer";
 
 const CAMERA_FRAME_HOLD_MS = 1_100;
+const CAMERA_VELOCITY_DECAY_MS = 280;
 
 export class InputController {
   private readonly pointer: PointerFallback;
@@ -163,12 +164,17 @@ export class InputController {
 }
 
 function holdCameraFrame(frame: InputFrame, timestampMs: number): InputFrame {
+  const velocityScale = Math.max(0, 1 - (timestampMs - frame.timestampMs) / CAMERA_VELOCITY_DECAY_MS);
+
   return {
     ...frame,
     timestampMs,
     hands: frame.hands.map((hand) => ({
       ...hand,
-      velocity: { x: 0, y: 0 },
+      velocity: {
+        x: hand.velocity.x * velocityScale,
+        y: hand.velocity.y * velocityScale,
+      },
     })),
   };
 }

@@ -84,7 +84,7 @@ export class BucketRenderer {
     const alpha = opened ? 0.38 : 1;
     const latchProgress = opened ? 1 : hoverProgress;
 
-    this.drawGlassBack(bucket, center, scale, alpha);
+    this.drawGlassBack(bucket, center, scale, alpha, opened);
     if (!opened) {
       this.drawBucketContents(bucket.id, center, scale, alpha);
     }
@@ -96,13 +96,48 @@ export class BucketRenderer {
     }
   }
 
-  private drawGlassBack(bucket: BucketDefinition, center: Point, scale: number, alpha: number): void {
+  private drawGlassBack(
+    bucket: BucketDefinition,
+    center: Point,
+    scale: number,
+    alpha: number,
+    opened: boolean,
+  ): void {
     const radius = 72 * scale;
     this.graphics.circle(center.x, center.y, radius).fill({ color: 0xffffff, alpha: 0.24 * alpha });
     this.graphics.circle(center.x, center.y, radius).fill({ color: bucket.color, alpha: 0.16 * alpha });
-    this.graphics
-      .circle(center.x, center.y, radius)
-      .stroke({ width: 2.4 * scale, color: palette.cyan, alpha: 0.68 * alpha });
+
+    if (opened) {
+      this.drawGlassArc(center, radius, -Math.PI, Math.PI * 0.43, scale, alpha);
+      this.drawGlassArc(center, radius, Math.PI * 0.57, Math.PI, scale, alpha);
+      return;
+    }
+
+    this.graphics.circle(center.x, center.y, radius).stroke({
+      width: 2.4 * scale,
+      color: palette.cyan,
+      alpha: 0.68 * alpha,
+    });
+  }
+
+  private drawGlassArc(center: Point, radius: number, startAngle: number, endAngle: number, scale: number, alpha: number): void {
+    const segmentCount = 36;
+
+    this.graphics.beginPath();
+
+    for (let index = 0; index <= segmentCount; index += 1) {
+      const angle = startAngle + ((endAngle - startAngle) * index) / segmentCount;
+      const x = center.x + Math.cos(angle) * radius;
+      const y = center.y + Math.sin(angle) * radius;
+
+      if (index === 0) {
+        this.graphics.moveTo(x, y);
+      } else {
+        this.graphics.lineTo(x, y);
+      }
+    }
+
+    this.graphics.stroke({ width: 2.4 * scale, color: palette.cyan, alpha: 0.68 * alpha });
   }
 
   private drawGlassFront(bucket: BucketDefinition, center: Point, scale: number, alpha: number): void {
@@ -119,24 +154,12 @@ export class BucketRenderer {
     alpha: number,
   ): void {
     const y = center.y + 76 * scale;
-    const gap = (6 + progress * 32) * scale;
+    const gap = (2 + progress * 24) * scale;
     const doorWidth = 43 * scale;
     const doorHeight = 13 * scale;
 
-    this.graphics
-      .roundRect(center.x - 37 * scale, y - 18 * scale, 74 * scale, 17 * scale, 8 * scale)
-      .fill({ color: 0xffffff, alpha: 0.18 * alpha })
-      .stroke({ width: 1.6 * scale, color: palette.cyan, alpha: 0.42 * alpha });
     this.drawLatchDoor(center.x - gap / 2 - doorWidth / 2, y, doorWidth, doorHeight, scale, bucket.color, alpha);
     this.drawLatchDoor(center.x + gap / 2 + doorWidth / 2, y, doorWidth, doorHeight, scale, bucket.accent, alpha);
-
-    if (progress > 0) {
-      this.graphics
-        .moveTo(center.x - gap / 2, y + 12 * scale)
-        .lineTo(center.x, y + 26 * scale + progress * 10 * scale)
-        .lineTo(center.x + gap / 2, y + 12 * scale)
-        .stroke({ width: 2.5 * scale, color: palette.cyan, alpha: 0.55 * progress });
-    }
   }
 
   private drawLatchDoor(
@@ -152,8 +175,7 @@ export class BucketRenderer {
     this.graphics.translateTransform(x, y);
     this.graphics
       .roundRect(-width / 2, -height / 2, width, height, 4 * scale)
-      .fill({ color, alpha: 0.82 * alpha })
-      .stroke({ width: 4.2 * scale, color: palette.ink, alpha, alignment: 0.5 });
+      .fill({ color, alpha: 0.88 * alpha });
     this.graphics.restore();
   }
 

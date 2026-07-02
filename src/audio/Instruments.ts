@@ -81,8 +81,9 @@ export function createInstruments(): InstrumentSet {
   }).connect(noiseVolume);
 
   const handMalletVolume = new Tone.Volume(-9);
+  const handMalletEchoSend = new Tone.Volume(-18).connect(echo);
   handMalletVolume.connect(output);
-  handMalletVolume.connect(echo);
+  handMalletVolume.connect(handMalletEchoSend);
   const handMalletFilter = new Tone.Filter({
     frequency: 2_400,
     type: "lowpass",

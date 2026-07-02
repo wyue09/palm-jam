@@ -7,8 +7,8 @@ Compress older completed items when the file grows.
 
 ## Active Phase & Goal
 
-**Current Task:** Mallet-and-rubber-bass hand conductor implemented as the next
-audio trial after rejecting the violin/cello direction.
+**Current Task:** Hand physics now supports stronger scoop/carry interaction so
+elements feel more directly playable with one or two hands.
 
 **Current Goal:** Continue from a working browser prototype toward MVP polish,
 manual camera QA, and eventual GitLab Pages deployment.
@@ -152,6 +152,19 @@ manual camera QA, and eventual GitLab Pages deployment.
   kalimba/marimba-like tones shaped by finger spread and fingertip motion, while
   rhythm/left-hand movement adds a quieter rubber bass pulse. This keeps finger
   movement musically relevant without sustaining distracting bowed tones.
+- 2026-07-02 - Hand physics upgraded from mostly fan-like repulsion to a
+  controllable soft scoop model. Nearby elements can be gathered into a
+  palm/fingertip pocket, inherit hand velocity for lift/carry motion, and be
+  collected between two hands; pointer fallback receives the same scoop behavior
+  around the pointer. The first pass was too subtle, so the scoop radius,
+  velocity inheritance, lift, and two-hand gather force were increased to make
+  the interaction visibly easier to succeed at. Follow-up debugging found two
+  causes of weak real-camera feel: held camera frames were zeroing hand velocity
+  between MediaPipe detections, and palm/joint repulsion was fighting the scoop
+  pocket. Held frames now preserve a short decaying velocity and scoop capture
+  suppresses most local repulsion. After playtesting, the first obvious scoop
+  pass was reduced slightly so shapes still gather and lift but do not travel as
+  far away from the hands.
 - 2026-07-01 - Game entry restored to camera-first. Clicking Start now starts
   audio and hidden MediaPipe hand tracking from the same user action, with
   pointer mode activated as the fallback if camera/model startup fails. The HUD

@@ -159,7 +159,7 @@ export class PalmJamApp {
 
     const subtitle = document.createElement("p");
     subtitle.className = "subtitle";
-    subtitle.append("Slide the latch.", document.createElement("br"));
+    subtitle.append("Tap the latch.", document.createElement("br"));
     subtitle.append("Spill the shapes.", document.createElement("br"));
     subtitle.append("Move to make music.");
 
